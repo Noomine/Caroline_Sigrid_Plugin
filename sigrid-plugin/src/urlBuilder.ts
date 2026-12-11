@@ -49,7 +49,13 @@ function urlBuilder(props: Props): string {
     }
 
     case "architecture": {
-      path = `architecture-quality/${accountSystem}`;
+      const query = new URLSearchParams();
+
+      if (props.endDate) {
+        query.set("endDate", props.endDate);
+      }
+
+      path = `architecture-quality/${accountSystem}?${query.toString()}`;
       break;
     }
   }
