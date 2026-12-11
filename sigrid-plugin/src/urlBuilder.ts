@@ -55,7 +55,7 @@ function urlBuilder(props: Props): string {
         query.set("endDate", props.endDate);
       }
 
-      path = `architecture-quality/${accountSystem}?${query.toString()}`;
+      path = `architecture-quality/${accountSystem}${query.size ? "?" : ""}${query.toString()}`;
       break;
     }
   }
