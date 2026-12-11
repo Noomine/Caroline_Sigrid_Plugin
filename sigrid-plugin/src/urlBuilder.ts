@@ -1,24 +1,23 @@
+import type z from "zod";
+import type { Config } from "./config";
+
 type RequestType = "general" | "delta-quality" | "security" | "architecture";
 
 type Props = {
-  host: string;
-  accountName: string;
-  system: string;
   type: RequestType;
+  config: Config;
   now: Date;
-  startDate?: string;
-  endDate?: string;
-  method?: string;
+  // method?: string;
 };
 
-function urlBuilder(props: Props): string {
-  const base = new URL("/rest/analysis-results/api/v1/", props.host);
-  const accountSystem = `${encodeURIComponent(props.accountName)}/${encodeURIComponent(props.system)}`;
-  const endDate = props.endDate ?? props.now.toISOString().slice(0, 10);
+function urlBuilder({ type, config, now }: Props): string {
+  const base = new URL("/rest/analysis-results/api/v1/", config.host);
+  const accountSystem = `${encodeURIComponent(config.customer)}/${encodeURIComponent(config.system)}`;
+  const endDate = config.endDate ?? now.toISOString().slice(0, 10);
 
   let path;
 
-  switch (props.type) {
+  switch (type) {
     case "general": {
       path = `maintainability/${accountSystem}`;
       break;
@@ -30,8 +29,8 @@ function urlBuilder(props: Props): string {
         endDate,
       });
 
-      if (props.startDate) {
-        query.set("startDate", props.startDate);
+      if (config.startDate) {
+        query.set("startDate", config.startDate);
       }
 
       path = `delta-quality/${accountSystem}?${query.toString()}`;
@@ -51,8 +50,8 @@ function urlBuilder(props: Props): string {
     case "architecture": {
       const query = new URLSearchParams();
 
-      if (props.endDate) {
-        query.set("endDate", props.endDate);
+      if (config.endDate) {
+        query.set("endDate", config.endDate);
       }
 
       path = `architecture-quality/${accountSystem}${query.size ? "?" : ""}${query.toString()}`;

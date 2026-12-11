@@ -23,4 +23,6 @@ const Config = z.strictObject({
     .optional(),
 });
 
+export type Config = z.infer<typeof Config>;
+
 export default Config;
