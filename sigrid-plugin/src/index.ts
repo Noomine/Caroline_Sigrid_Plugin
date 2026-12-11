@@ -1,8 +1,14 @@
-import type { PluginAdapter, PluginManifest } from "./types/contract";
+import type {
+  PluginAdapter,
+  PluginFeature,
+  PluginManifest,
+} from "./types/contract";
+import manifest from "./manifest";
+import run from "./run";
 
 const sigridAdapter: PluginAdapter = {
-    manifest: {},
-    run: () => console.log("Hello world!"),
+  manifest,
+  run,
 };
 
 export default sigridAdapter;
