@@ -1,12 +1,15 @@
-import { SigridAdapter } from "../../../../plugins/sigrid/sigridAdapter";
-import type { FetchJson } from "../../../../plugins/shared/contract";
+import SigridAdapter from "../../../../sigrid-plugin/src";
+import type { FetchJson } from "../../../../sigrid-plugin/src/types/contract";
 
 // Plays Lectura's role (handout §4): runs on the server, adds the Sigrid token
 // and turns HTTP errors into the handout's failure codes.
 const fetchJson: FetchJson = async ({ url, headers }) => {
   try {
     const res = await fetch(url, {
-      headers: { ...headers, Authorization: `Bearer ${process.env.SIGRID_TOKEN}` },
+      headers: {
+        ...headers,
+        Authorization: `Bearer ${process.env.SIGRID_TOKEN}`,
+      },
       signal: AbortSignal.timeout(15_000),
     });
 
@@ -28,6 +31,10 @@ const fetchJson: FetchJson = async ({ url, headers }) => {
 
 export async function POST(request: Request) {
   const { config } = await request.json();
-  const result = await SigridAdapter.run({ config, now: new Date(), fetchJson });
+  const result = await SigridAdapter.run({
+    config,
+    now: new Date(),
+    fetchJson,
+  });
   return Response.json(result);
 }
