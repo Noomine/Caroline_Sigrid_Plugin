@@ -1,44 +1,44 @@
 import type { ZodObject } from "zod";
 
-// ---- Je plugin ----------------------------------------------------------
+// ---- Your plugin ----------------------------------------------------------
 
 export interface PluginAdapter {
   manifest: PluginManifest;
-  /** Gooit nooit: elke fout komt terug als { ok: false }. Een exceptie wordt "internal-error". */
+  /** Never throws: every error comes back as { ok: false }. An exception becomes "internal-error". */
   run(context: PluginRunContext): Promise<AdapterResult>;
 }
 
-// ---- Wat je plugin krijgt (§4) -----------------------------------------
+// ---- What your plugin receives (§4) ------------------------------------
 
 export interface PluginRunContext {
-  /** Instellingen van het team. Al gecontroleerd met je configSchema, maar getypt als unknown: parse zelf. */
+  /** The team's settings. Already checked against your configSchema, but typed as unknown: parse them yourself. */
   config: unknown;
-  /** Het moment van de run. */
+  /** The moment of the run. */
   now: Date;
-  /** Je enige weg naar buiten. */
+  /** Your only way to the outside world. */
   fetchJson: FetchJson;
 }
 
 export type FetchJson = (request: FetchJsonRequest) => Promise<FetchJsonResult>;
 
 export interface FetchJsonRequest {
-  /** Absolute https-URL, naar een host die je opgaf. Altijd GET. Hoogstens 15 s en 2 MiB. */
+  /** Absolute https URL, to a host you declared. Always GET. At most 15 s and 2 MiB. */
   url: string;
-  /** Vandaag komt alleen Accept door; andere headers vallen weg. Nooit een credential. */
+  /** Today only Accept gets through; other headers are dropped. Never a credential. */
   headers?: Record<string, string>;
 }
 
 export type FetchJsonResult =
-  | { ok: true; status: number; body: unknown } // alleen bij 2xx
+  | { ok: true; status: number; body: unknown } // only on 2xx
   | {
       ok: false;
       status: number | null;
-      /** 401/403 → auth-expired, 429 → rate-limited, al de rest → unreachable. */
+      /** 401/403 → auth-expired, 429 → rate-limited, everything else → unreachable. */
       failure: "auth-expired" | "unreachable" | "rate-limited";
       detail?: string;
     };
 
-// ---- Wat je plugin teruggeeft (§6, §7) ---------------------------------
+// ---- What your plugin returns (§6, §7) ---------------------------------
 
 export type AdapterResult =
   | { ok: true; concepts: ObservationConcept[]; warnings: string[] }
@@ -51,19 +51,19 @@ export type AdapterFailure =
   | "invalid-config";
 
 export interface ObservationConcept {
-  /** Niet leeg. Nederlands, Markdown. Personen alleen als [[key]]. */
+  /** Not empty. Dutch, Markdown. People only as [[key]]. */
   text: string;
   period?: EvidencePeriod;
 }
 
 export interface EvidencePeriod {
-  /** UTC ISO-datetime, bv. "2026-09-01T00:00:00.000Z". */
+  /** UTC ISO datetime, e.g. "2026-09-01T00:00:00.000Z". */
   start: string;
-  /** UTC ISO-datetime, niet vóór start. */
+  /** UTC ISO datetime, not before start. */
   end: string;
 }
 
-// ---- Wat je plugin verklaart (§8) --------------------------------------
+// ---- What your plugin declares (§8) ------------------------------------
 
 export interface PluginManifest {
   id: string;
@@ -73,18 +73,18 @@ export interface PluginManifest {
   /** "generic" | "git" | "attendance" | "assignment" | "exam" | "peer" | "self" | "autograder" | "ans" */
   icon: string;
   yieldsScore: false;
-  /** Minstens één. */
+  /** At least one. */
   features: PluginFeature[];
   capabilities: ["run"];
-  /** Strikt z.strictObject, zonder z.record (behalve het lijstje sleutels), met de twee velden uit §4. */
+  /** Strict z.strictObject, without z.record (except the key list), with the two fields from §4. */
   configSchema: ZodObject;
-  /** Velden van configSchema; nooit iets met een login, naam, e-mailadres of URL. */
+  /** Fields of configSchema; never anything containing a login, name, email address or URL. */
   readableConfigKeys: string[];
 }
 
 export interface PluginFeature {
-  /** Minstens één punt, bv. "jira.tasks": kleine letters en cijfers, koppeltekens alleen ertussen. */
+  /** At least one dot, e.g. "jira.tasks": lowercase letters and digits, hyphens only in between. */
   key: string;
-  /** Vertaalsleutel voor de naam die de lector ziet; geef de NL-naam erbij. */
+  /** Translation key for the name the lecturer sees; also provide the NL name. */
   labelKey: string;
 }
