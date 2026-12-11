@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import urlBuilder from "../src/urlBuilder";
 
 describe("url builder tests", () => {
-  test("should be 4", () => {
+  test("Given valid url props for architecture then valid url is built", () => {
     const expected =
       "https://sigrid-says.com/rest/analysis-results/api/v1/architecture-quality/ucll/team-04-plugins?endDate=2026-11-27";
 
