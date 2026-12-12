@@ -67,13 +67,17 @@ const run = async (context: PluginRunContext): Promise<AdapterResult> => {
     type: RequestType;
   }[] = [];
 
-  for (const target of urlsToFetch) {
-    const result = await fetchJson({ url: target.url });
-    if (!result.ok) throw new Error(`sad :( ${target.url} ${result.failure}`);
+  const results = await Promise.all(
+    urlsToFetch.map(async (target) => ({
+      type: target.type,
+      result: await fetchJson({ url: target.url }),
+    })),
+  );
 
-    fetchResults.push({ body: result.body, type: target.type });
+  for (const { type, result } of results) {
+    if (!result.ok) return { ok: false, failure: result.failure };
+    fetchResults.push({ body: result.body, type });
   }
-
   // formatting the fetched results
 
   const concepts: ObservationConcept[] = [];
