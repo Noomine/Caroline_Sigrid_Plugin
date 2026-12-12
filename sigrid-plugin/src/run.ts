@@ -1,4 +1,5 @@
 import Config from "./config";
+import type { RequestType } from "./types";
 import type {
   AdapterResult,
   ObservationConcept,
@@ -11,25 +12,81 @@ const run = async (context: PluginRunContext): Promise<AdapterResult> => {
 
   const config = Config.parse(rawConfig);
 
-  const url = urlBuilder({
+  // getting urls to fetch
+
+  const generalUrl = urlBuilder({
+    type: "general",
+    config,
+    now,
+  });
+  const deltaUrl = urlBuilder({
+    type: "delta-quality",
+    config,
+    now,
+  });
+  const securityUrl = urlBuilder({
+    type: "security",
+    config,
+    now,
+  });
+  const architectureUrl = urlBuilder({
     type: "architecture",
     config,
     now,
   });
 
-  const fetchResult = await fetchJson({ url });
+  let urlsToFetch: { url: string; type: RequestType }[];
 
-  if (!fetchResult.ok) {
-    throw new Error("sad");
+  switch (config.dataType) {
+    case "all":
+      urlsToFetch = [
+        { url: generalUrl, type: "general" },
+        { url: deltaUrl, type: "delta-quality" },
+        { url: securityUrl, type: "security" },
+        { url: architectureUrl, type: "architecture" },
+      ];
+      break;
+    case "architecture":
+      urlsToFetch = [{ url: architectureUrl, type: "architecture" }];
+      break;
+    case "maintainability":
+      urlsToFetch = [
+        { url: generalUrl, type: "general" },
+        { url: deltaUrl, type: "delta-quality" },
+      ];
+      break;
+    case "security":
+      urlsToFetch = [{ url: securityUrl, type: "security" }];
+      break;
   }
 
-  const observation: ObservationConcept = {
-    text: JSON.stringify(fetchResult.body),
-  };
+  // fetching the data
+
+  const fetchResults: {
+    body: any; // i am cool
+    type: RequestType;
+  }[] = [];
+
+  for (const target of urlsToFetch) {
+    const result = await fetchJson({ url: target.url });
+    if (!result.ok) throw new Error(`sad :( ${target.url} ${result.failure}`);
+
+    fetchResults.push({ body: result.body, type: target.type });
+  }
+
+  // formatting the fetched results
+
+  const concepts: ObservationConcept[] = [];
+
+  for (const result of fetchResults) {
+    concepts.push({
+      text: JSON.stringify(result.body),
+    });
+  }
 
   const adapterResult: AdapterResult = {
     ok: true,
-    concepts: [observation],
+    concepts,
     warnings: [],
   };
 

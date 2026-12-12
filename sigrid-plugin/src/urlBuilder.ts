@@ -1,7 +1,5 @@
-import type z from "zod";
 import type { Config } from "./config";
-
-type RequestType = "general" | "delta-quality" | "security" | "architecture";
+import type { RequestType } from "./types";
 
 type Props = {
   type: RequestType;
@@ -24,6 +22,7 @@ function urlBuilder({ type, config, now }: Props): string {
     }
 
     case "delta-quality": {
+      console.log(`end date ${endDate}, start date ${config.startDate}`);
       const query = new URLSearchParams({
         type: "NEW_AND_CHANGED_CODE",
         endDate,
