@@ -1,7 +1,5 @@
-import type { no } from "zod/locales";
 import type { DeltaData } from "../types";
 import { numberOrNull } from "./shared";
-
 
 const normaliseDelta = (body: any): DeltaData | null => {
   const data: DeltaData = [
@@ -62,7 +60,9 @@ const normaliseDelta = (body: any): DeltaData | null => {
     }
   }
   if (!hasValue) return null;
-  else{return data};
+  else {
+    return data;
+  }
 };
 
-export default normaliseDelta
+export default normaliseDelta;

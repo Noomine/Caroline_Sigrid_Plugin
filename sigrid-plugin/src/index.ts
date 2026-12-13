@@ -1,7 +1,5 @@
 import type {
-  PluginAdapter,
-  PluginFeature,
-  PluginManifest,
+  PluginAdapter
 } from "./types/contract";
 import manifest from "./manifest";
 import run from "./run";

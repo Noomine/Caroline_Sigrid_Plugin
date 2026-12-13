@@ -37,7 +37,7 @@ export const cleanRatings = (arr: any) => {
 export type SecurityCategory = {
   name: string;
   adherenceScore: number | null;
-  maxSeverity: string; 
+  maxSeverity: string;
 };
 
 export type SecurityData = {
@@ -59,4 +59,3 @@ export type MaintainabilityRating = {
   volumeInLoc: number | null;
 };
 export type MaintainabilityData = MaintainabilityRating[];
-

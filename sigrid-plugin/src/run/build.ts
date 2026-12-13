@@ -1,6 +1,6 @@
-import { EverythingConcepts } from "../concept-builders/all_concepts";
+import { EverythingConcepts } from "../concept-builders/allConcepts";
 import { ArchitectureConcepts } from "../concept-builders/architecture";
-import { DeltaConcepts } from "../concept-builders/delta_concepts";
+import { DeltaConcepts } from "../concept-builders/deltaConcepts";
 import { SecurityConcepts } from "../concept-builders/security";
 import type { Config } from "../config";
 import type { Normalised } from "../normalise/shared";

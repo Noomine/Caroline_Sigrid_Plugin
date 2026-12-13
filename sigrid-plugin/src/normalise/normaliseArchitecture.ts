@@ -1,7 +1,6 @@
-import { cleanRatings, numberOrNull, ratingOrNull, type ArchitectureData } from "./shared"
+import { cleanRatings, ratingOrNull, type ArchitectureData } from "./shared";
 
 export const normaliseArchitecture = (body: any): ArchitectureData | null => {
-
   if (!body?.ratings) return null;
 
   const data = {

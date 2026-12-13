@@ -3,7 +3,7 @@ import normaliseDelta from "./normalise/normaliseDelta";
 import { normaliseMaintainability } from "./normalise/normaliseMaintainability";
 import { normaliseSecurity } from "./normalise/normaliseSecurity";
 import type { Normalised } from "./normalise/shared";
-import type { DeltaData, RequestType } from "./types";
+import type { RequestType } from "./types";
 
 type FetchedItem = {
   type: RequestType;

@@ -2,7 +2,7 @@ import type { SecurityData, ArchitectureData } from "../normalise/shared";
 import type { DeltaData, BuildResult } from "../types";
 import type { EvidencePeriod, ObservationConcept } from "../types/contract";
 import { ArchitectureConcepts } from "./architecture";
-import { DeltaConcepts } from "./delta_concepts";
+import { DeltaConcepts } from "./deltaConcepts";
 import { formatNumber } from "./format";
 import { SecurityConcepts } from "./security";
 
@@ -29,7 +29,7 @@ export const EverythingConcepts = (props: EverythingProps): BuildResult => {
     startDate: props.startDate,
     endDate: props.endDate,
     type: "",
-    category: ""
+    category: "",
   }).concepts;
 
   // security
