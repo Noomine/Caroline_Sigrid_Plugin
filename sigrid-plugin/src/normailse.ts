@@ -1,24 +1,47 @@
-import type { RequestType } from "./types";
+import normaliseDelta from "./normalise/normailse_delta";
+import { normaliseSecurity } from "./normalise/security";
+import type { Normalised } from "./normalise/shared";
+import type { DeltaData, RequestType } from "./types";
 
 type FetchedItem = { type: RequestType; body: unknown };
 
-const normaliseDelta = (body: any) => {
-  if (typeof body.systemRatingAtStart !== "number") return null; 
-  if (typeof body.systemRatingAtEnd !== "number") return null;
-};
-
-export const normalise = (data: FetchedItem[]) => {
+export const normalise = (items: FetchedItem[]) => {
   const warnings: string[] = [];
-  const normalised: { delta?: { start: number; end: number } | undefined } = {};
+  const normalised: Normalised = {
+    security: undefined,
+    architecture: undefined,
+    maintainability: undefined
+  };
 
-  for (const item of data) {
-    if (item.type === "delta-quality") {
-      const clean = normaliseDelta(item.body);
-      if (clean === null) warnings.push("incomplete-data");
-      else normalised.delta = clean;
+  for (const item of items) {
+    switch (item.type) {
+      case "delta-quality": {
+        const clean = normaliseDelta(item.body);
+        if (clean === null) warnings.push("incomplete-data");
+        else normalised.delta = clean;
+        break;
+      }
+      case "security": {
+        const clean = normaliseSecurity(item.body);
+        if (clean === null) warnings.push("incomplete-data");
+        else normalised.security = clean;
+        break;
+      }
+      case "architecture": {
+        const clean = normaliseArchitecture(item.body);
+        if (clean === null) warnings.push("incomplete-data");
+        else normalised.architecture = clean;
+        break;
+      }
+      case "general": {
+        const clean = normaliseMaintainability(item.body);
+        if (clean === null) warnings.push("incomplete-data");
+        else normalised.maintainability = clean;
+        break;
+      }
     }
-    // other types go here later, one `if` each
   }
-
   return { normalised, warnings };
 };
+
+

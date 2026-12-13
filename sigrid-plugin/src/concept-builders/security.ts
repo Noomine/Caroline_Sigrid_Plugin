@@ -1,5 +1,4 @@
-import type { ObservationConcept } from "../../shared/contract";
-import type { OkResult, BuildResult } from "../../shared/types";
+
 import { OBSERVATION_DISCLAIMER } from "./format";
 
 type SecurityProps = {

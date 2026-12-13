@@ -82,6 +82,7 @@ const run = async (context: PluginRunContext): Promise<AdapterResult> => {
 
   const concepts: ObservationConcept[] = [];
 
+  
   for (const result of fetchResults) {
     concepts.push({
       text: JSON.stringify(result.body),
