@@ -79,10 +79,12 @@ export const DeltaConcepts = (props: DeltaProps): BuildResult => {
   }
 
   const chart: ObservationConcept = {
+    type: "table",
     text: rows.join("\n"),
     period: evidencePeriod,
   };
   const writtenConcept: ObservationConcept = {
+    type: "text",
     text: [
       "Verandering van de codekwaliteit van het team:",
       "",

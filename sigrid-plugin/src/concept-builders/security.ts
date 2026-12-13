@@ -37,7 +37,7 @@ const SecurityChart = ({ data }: SecurityProps): ObservationConcept => {
     ),
   ];
 
-  return { text: rows.join("\n") };
+return { text: rows.join("\n"), type: "table" };
 };
 
 const SecurityWrittenConcepts = ({
@@ -68,7 +68,7 @@ const SecurityWrittenConcepts = ({
 
   lines.push(OBSERVATION_DISCLAIMER);
 
-  return { text: lines.join("\n\n") };
+  return { text: lines.join("\n\n"), type: "text" };
 };
 
 export const SecurityConcepts = (props: SecurityProps): BuildResult => {

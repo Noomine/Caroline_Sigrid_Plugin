@@ -53,6 +53,7 @@ export type AdapterFailure =
 export interface ObservationConcept {
   /** Not empty. Dutch, Markdown. People only as [[key]]. */
   text: string;
+  type?: "table" | "text";
   period?: EvidencePeriod;
 }
 

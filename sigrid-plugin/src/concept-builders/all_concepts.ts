@@ -136,7 +136,6 @@ export const EverythingConcepts = (props: EverythingProps): BuildResult => {
 
   const architectureConcepts: ObservationConcept[] = ArchitectureConcepts({
     data: props.architecture,
-    category: ""
   }).concepts;
 
   // add to return

@@ -1,8 +1,10 @@
+import { EverythingConcepts } from "./concept-builders/all_concepts";
 import { ArchitectureConcepts } from "./concept-builders/architecture";
 import { DeltaConcepts } from "./concept-builders/delta_concepts";
 import { SecurityConcepts } from "./concept-builders/security";
 import Config from "./config";
 import { normalise } from "./normailse";
+import { build } from "./run/build";
 import type { RequestType } from "./types";
 import type {
   AdapterResult,
@@ -14,7 +16,13 @@ import urlBuilder from "./urlBuilder";
 const run = async (context: PluginRunContext): Promise<AdapterResult> => {
   const { config: rawConfig, now, fetchJson } = context;
 
-  const config = Config.parse(rawConfig);
+  const parsed = Config.safeParse(rawConfig);
+
+  if (!parsed.success) return { ok: false, failure: "invalid-config" };
+
+  const config = parsed.data;
+
+  // period
 
   const today = now.toISOString().slice(0, 10);
 
@@ -30,8 +38,9 @@ const run = async (context: PluginRunContext): Promise<AdapterResult> => {
   if (startDate > endDate) return { ok: false, failure: "invalid-config" };
 
   const periodConfig = { ...config, startDate, endDate };
+  const startConfig = { ...periodConfig, endDate: startDate };
 
-  // getting urls to fetch
+  // urls
 
   const generalUrl = urlBuilder({
     type: "general",
@@ -53,16 +62,37 @@ const run = async (context: PluginRunContext): Promise<AdapterResult> => {
     config: periodConfig,
     now,
   });
+  const securityStartUrl = urlBuilder({
+    type: "security",
+    config: startConfig,
+    now,
+  });
+  const architectureStartUrl = urlBuilder({
+    type: "architecture",
+    config: startConfig,
+    now,
+  });
 
-  let urlsToFetch: { url: string; type: RequestType }[];
+  // plan: which urls we need for this dataType
+
+  let urlsToFetch: {
+    url: string;
+    type: RequestType;
+    isStartSnapshot?: boolean;
+  }[];
 
   switch (config.dataType) {
     case "all":
       urlsToFetch = [
-        { url: generalUrl, type: "general" },
         { url: deltaUrl, type: "delta-quality" },
         { url: securityUrl, type: "security" },
         { url: architectureUrl, type: "architecture" },
+        { url: securityStartUrl, type: "security", isStartSnapshot: true },
+        {
+          url: architectureStartUrl,
+          type: "architecture",
+          isStartSnapshot: true,
+        },
       ];
       break;
     case "architecture":
@@ -79,55 +109,41 @@ const run = async (context: PluginRunContext): Promise<AdapterResult> => {
       break;
   }
 
-  // fetching the data
-
-  const fetchResults: {
-    body: any; // i am cool
-    type: RequestType;
-  }[] = [];
+  // fetch (all requests at the same time)
 
   const results = await Promise.all(
     urlsToFetch.map(async (target) => ({
       type: target.type,
+      isStartSnapshot: target.isStartSnapshot === true,
       result: await fetchJson({ url: target.url }),
     })),
   );
 
-  for (const { type, result } of results) {
+  const fetchResults: {
+    body: unknown;
+    type: RequestType;
+    isStartSnapshot: boolean;
+  }[] = [];
+
+  for (const { type, isStartSnapshot, result } of results) {
     if (!result.ok) return { ok: false, failure: result.failure };
-    fetchResults.push({ body: result.body, type });
+    fetchResults.push({ body: result.body, type, isStartSnapshot });
   }
-  // formatting the fetched results
 
   // normalise
+
   const { normalised, warnings } = normalise(fetchResults);
 
   // build
-  const concepts: ObservationConcept[] = [];
-  if (normalised.delta) {
-    concepts.push(
-      ...DeltaConcepts({
-        data: normalised.delta,
-        startDate,
-        endDate,
-        type: "",
-        category: "",
-      }).concepts,
-    );
-  }
 
-  if (normalised.security) {
-    concepts.push(...SecurityConcepts({ data: normalised.security }).concepts);
-  }
-  if (normalised.architecture) {
-    concepts.push(
-      ...ArchitectureConcepts({
-        data: normalised.architecture,
-        category: "",
-      }).concepts,
-    );
-  }
+   return build({
+     dataType: config.dataType,
+     normalised,
+     warnings,
+     startDate,
+     endDate,
+   });
 
-  return { ok: true, concepts, warnings };
 };
+
 export default run;

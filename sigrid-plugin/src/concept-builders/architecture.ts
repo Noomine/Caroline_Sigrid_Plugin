@@ -1,5 +1,3 @@
-
-
 import type { ArchitectureData } from "../normalise/shared";
 import type { BuildResult } from "../types";
 import type { ObservationConcept } from "../types/contract";
@@ -7,11 +5,9 @@ import { OBSERVATION_DISCLAIMER, formatNumber } from "./format";
 
 type ArchitectureProps = {
   data: ArchitectureData;
-  category: string; // remove if the contract has no category
   startDate?: string;
   endDate?: string;
 };
-type ConceptMeta = Pick<ArchitectureProps, "category">; // remove with the line above
 
 // Dutch names for Sigrid's architecture characteristics; unknown keys are shown as-is.
 const ARCHITECTURE_LABELS: Record<string, string> = {
@@ -70,12 +66,11 @@ const ArchitectureChart = (ratings: ArchitectureData): ObservationConcept => {
     );
   }
 
-  return { text: rows.join("\n") }; 
+  return { text: rows.join("\n"), type: "table" };
 };
 
 const ArchitectureWrittenConcepts = (
   ratings: ArchitectureData,
-  meta: ConceptMeta,
 ): ObservationConcept => {
   const lines = [
     ratings.architecture !== null
@@ -100,16 +95,14 @@ const ArchitectureWrittenConcepts = (
 
   lines.push(OBSERVATION_DISCLAIMER);
 
-  return { text: lines.join("\n\n"), ...meta }; // remove ...meta if no category
+  return { text: lines.join("\n\n"), type: "text" };
 };
 
 export const ArchitectureConcepts = (props: ArchitectureProps): BuildResult => {
-  const meta: ConceptMeta = { category: props.category }; // remove if no category
-
   return {
     concepts: [
       ArchitectureChart(props.data),
-      ArchitectureWrittenConcepts(props.data, meta),
+      ArchitectureWrittenConcepts(props.data),
     ],
     warnings: [],
   };

@@ -4,12 +4,12 @@ export const numberOrNull = (v: unknown): number | null =>
   typeof v === "number" ? v : null;
 
 export type Normalised = {
-  security: any;
-  architecture: any;
-  maintainability: any;
-  delta?: DeltaData;
-  // security?: SecurityData;
-  // architecture?: ArchitectureData;
+  delta?: DeltaData | undefined;
+  security?: SecurityData | undefined;
+  securityStart?: SecurityData | undefined;
+  architecture?: ArchitectureData | undefined;
+  architectureStart?: ArchitectureData | undefined;
+  maintainability?: MaintainabilityData | undefined;
 };
 
 export type ArchitectureData = {
@@ -59,3 +59,4 @@ export type MaintainabilityRating = {
   volumeInLoc: number | null;
 };
 export type MaintainabilityData = MaintainabilityRating[];
+

@@ -12,8 +12,3 @@ export const normaliseArchitecture = (body: any): ArchitectureData | null => {
 
   return data;
 };
-
-
-
-
-

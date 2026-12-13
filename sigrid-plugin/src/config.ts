@@ -12,7 +12,6 @@ const Config = z.strictObject({
   dataType: z
     .enum(["maintainability", "security", "architecture", "all"])
     .default("maintainability"),
-  // Optional period (YYYY-MM-DD). Without them: the 30 days up to the run date.
   startDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
