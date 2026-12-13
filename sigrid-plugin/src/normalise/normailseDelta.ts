@@ -1,3 +1,4 @@
+import type { no } from "zod/locales";
 import type { DeltaData } from "../types";
 import { numberOrNull } from "./shared";
 
@@ -53,8 +54,6 @@ const normaliseDelta = (body: any): DeltaData | null => {
     },
   ];
 
-
-  // check if there is data otherwise returning null
   let hasValue = false;
   for (const m of data) {
     if (m.start !== null || m.end !== null) {
@@ -66,4 +65,4 @@ const normaliseDelta = (body: any): DeltaData | null => {
   else{return data};
 };
 
-export default normaliseDelta;
+export default normaliseDelta

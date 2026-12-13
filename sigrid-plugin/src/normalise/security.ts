@@ -1,25 +1,26 @@
-import type { SecurityData } from "./shared"
+import { numberOrNull, type SecurityCategory, type SecurityData } from "./shared";
 
 export const normaliseSecurity = (body: any): SecurityData | null => {
+  const rating = numberOrNull(body?.rating);
+  const adherenceScore = numberOrNull(body?.adherenceScore);
 
-  const securityFindings = Array.isArray(body) ? body : body?.findings;
-
-  if (!Array.isArray(securityFindings)) return null;  
-
-  const data: SecurityData = { critical: 0, high: 0, medium: 0, low: 0 };
-
-  for (const finding of securityFindings) {
-    const status = finding?.status?.toUpperCase();
-    const severity = finding?.severity?.toUpperCase();
-
-    if (status !== "RAW" && status !== "REFINED" && status !== "WILL_FIX")
-      continue;
-
-    if (severity === "CRITICAL") data.critical++;
-    else if (severity === "HIGH") data.high++;
-    else if (severity === "MEDIUM") data.medium++;
-    else if (severity === "LOW") data.low++;
+  const categories: SecurityCategory[] = [];
+  if (Array.isArray(body?.categories)) {
+    for (const category of body.categories) {
+      if (typeof category?.name !== "string") continue;
+      categories.push({
+        name: category.name,
+        adherenceScore: numberOrNull(category.adherenceScore),
+        maxSeverity:
+          typeof category.maxSeverity === "string"
+            ? category.maxSeverity
+            : "NONE",
+      });
+    }
   }
 
-  return data;
-}
+  if (rating === null && adherenceScore === null && categories.length === 0)
+    return null;
+  
+  return { rating, adherenceScore, categories };
+};

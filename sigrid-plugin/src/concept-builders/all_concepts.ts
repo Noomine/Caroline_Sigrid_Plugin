@@ -1,37 +1,22 @@
-import {
-  EvidencePeriod,
-  FetchJsonResult,
-  ObservationConcept,
-} from "../../shared/contract";
+import type { SecurityData, ArchitectureData } from "../normalise/shared";
+import type { DeltaData, BuildResult } from "../types";
+import type { EvidencePeriod, ObservationConcept } from "../types/contract";
 import { ArchitectureConcepts } from "./architecture";
 import { DeltaConcepts } from "./delta_concepts";
+import { formatNumber } from "./format";
 import { SecurityConcepts } from "./security";
-import { OkResult, BuildResult } from "../../shared/types";
 
 type EverythingProps = {
-  data: OkResult[];
+  delta: DeltaData;
+  security: SecurityData;
+  securityStart: SecurityData;
+  architecture: ArchitectureData;
+  architectureStart: ArchitectureData;
   startDate: string;
   endDate: string;
-  type: string;
-  category: string;
-};
-
-type ConceptMeta = Pick<EverythingProps, "type" | "category">;
-
-type ArchitectureResult = {
-  ratings: {
-    architecture: number;
-    subcharacteristics: Record<string, number>;
-    systemProperties: Record<string, number>;
-  };
 };
 
 export const EverythingConcepts = (props: EverythingProps): BuildResult => {
-  // data
-  const securityEnd: any = props.data[1].body;
-  const securityStart: any = props.data[2].body;
-  const architectureEnd = props.data[3].body as ArchitectureResult;
-  const architectureStart = props.data[4].body as ArchitectureResult;
   //period
   const evidencePeriod: EvidencePeriod = {
     start: new Date(props.startDate).toISOString(),
@@ -39,76 +24,128 @@ export const EverythingConcepts = (props: EverythingProps): BuildResult => {
   };
 
   // delta quality
-  const deltaTableAndWritten: ObservationConcept[] = DeltaConcepts({
-    data: props.data[0],
+  const deltaConcepts: ObservationConcept[] = DeltaConcepts({
+    data: props.delta,
     startDate: props.startDate,
     endDate: props.endDate,
-    type: props.type,
-    category: props.category,
+    type: "",
+    category: ""
   }).concepts;
+
   // security
-  const securityHeaders: string[] = ["Rating", "Adherence"];
-  const securityEndData = [securityEnd.rating, securityEnd.adherenceScore];
-  const securityStartData = [
-    securityStart.rating,
-    securityStart.adherenceScore,
+  const securityRows: string[] = [
+    "### Verandering van de beveiliging",
+    "",
+    `| Kenmerk | ${props.startDate} | ${props.endDate} | Verandering |`,
+    "| --- | ---: | ---: | ---: |",
   ];
+
+  // rating
+  let ratingChange = "n.v.t.";
+  if (props.securityStart.rating !== null && props.security.rating !== null) {
+    ratingChange = formatNumber(
+      props.security.rating - props.securityStart.rating,
+    );
+  }
+  securityRows.push(
+    `| Rating | ${formatNumber(props.securityStart.rating)} | ${formatNumber(props.security.rating)} | ${ratingChange} |`,
+  );
+
+  // adherence (Sigrid gives a fraction, shown as a percentage)
+  let adherenceStart = "n.v.t.";
+  let adherenceEnd = "n.v.t.";
+  let adherenceChange = "n.v.t.";
+  if (props.securityStart.adherenceScore !== null) {
+    adherenceStart = `${Math.round(props.securityStart.adherenceScore * 100)}%`;
+  }
+  if (props.security.adherenceScore !== null) {
+    adherenceEnd = `${Math.round(props.security.adherenceScore * 100)}%`;
+  }
+  if (
+    props.securityStart.adherenceScore !== null &&
+    props.security.adherenceScore !== null
+  ) {
+    const difference =
+      props.security.adherenceScore - props.securityStart.adherenceScore;
+    adherenceChange = `${Math.round(difference * 100)}%`;
+  }
+  securityRows.push(
+    `| Naleving | ${adherenceStart} | ${adherenceEnd} | ${adherenceChange} |`,
+  );
+
   const securityTable: ObservationConcept = {
-    text: `
-        | Values | ${props.startDate} | ${props.endDate} | Delta | \n
-        | --- | --- | --- | --- | \n`,
+    text: securityRows.join("\n"),
     period: evidencePeriod,
-    type: props.type,
-    category: props.category,
   };
 
-  for (let i = 0; i < 2; i++) {
-    securityTable.text += `| ${securityHeaders[i]} | ${securityStartData[i]} | ${securityEndData[i]} | ${(securityStartData[i] - securityEndData[i]).toFixed(2)} | \n`;
-  }
-
   const securityConcepts: ObservationConcept[] = SecurityConcepts({
-    data: props.data[1],
-    type: props.type,
-    category: props.category,
+    data: props.security,
   }).concepts;
 
   //architecture
+  const architectureRows: string[] = [
+    "### Verandering van de architectuur",
+    "",
+    `| Kenmerk | ${props.startDate} | ${props.endDate} | Verandering |`,
+    "| --- | ---: | ---: | ---: |",
+  ];
+
+  let architectureChange = "n.v.t.";
+  if (
+    props.architectureStart.architecture !== null &&
+    props.architecture.architecture !== null
+  ) {
+    architectureChange = formatNumber(
+      props.architecture.architecture - props.architectureStart.architecture,
+    );
+  }
+  architectureRows.push(
+    `| Architectuur | ${formatNumber(props.architectureStart.architecture)} | ${formatNumber(props.architecture.architecture)} | ${architectureChange} |`,
+  );
+
+  for (const [key, startValue] of Object.entries(
+    props.architectureStart.subcharacteristics,
+  )) {
+    const endValue = props.architecture.subcharacteristics[key];
+    let change = "n.v.t.";
+    if (startValue !== null && typeof endValue === "number") {
+      change = formatNumber(endValue - startValue);
+    }
+    architectureRows.push(
+      `| ${key} | ${formatNumber(startValue)} | ${formatNumber(endValue)} | ${change} |`,
+    );
+  }
+
+  for (const [key, startValue] of Object.entries(
+    props.architectureStart.systemProperties,
+  )) {
+    const endValue = props.architecture.systemProperties[key];
+    let change = "n.v.t.";
+    if (startValue !== null && typeof endValue === "number") {
+      change = formatNumber(endValue - startValue);
+    }
+    architectureRows.push(
+      `| ${key} | ${formatNumber(startValue)} | ${formatNumber(endValue)} | ${change} |`,
+    );
+  }
 
   const architectureTable: ObservationConcept = {
-    text: `
-        | Values | ${props.startDate} | ${props.endDate} | Delta | \n
-        | --- | --- | --- | --- | \n
-        `,
+    text: architectureRows.join("\n"),
     period: evidencePeriod,
-    type: props.type,
-    category: props.category,
   };
 
-  architectureTable.text += ` | Architecture | ${architectureStart.ratings.architecture} | ${architectureEnd.ratings.architecture} | ${(architectureStart.ratings.architecture - architectureEnd.ratings.architecture).toFixed(2)} | \n`;
-
-  for (var entry in architectureStart.ratings.subcharacteristics) {
-    architectureTable.text += `| ${entry} | ${architectureStart.ratings.subcharacteristics[entry]} | ${architectureEnd.ratings.subcharacteristics[entry]} | ${(architectureStart.ratings.subcharacteristics[entry] - architectureEnd.ratings.subcharacteristics[entry]).toFixed(2)} | \n`;
-  }
-
-  for (var entry in architectureStart.ratings.systemProperties) {
-    architectureTable.text += `| ${entry} | ${architectureStart.ratings.systemProperties[entry]} | ${architectureEnd.ratings.systemProperties[entry]} | ${(architectureStart.ratings.systemProperties[entry] - architectureEnd.ratings.systemProperties[entry]).toFixed(2)} | \n`;
-  }
-
   const architectureConcepts: ObservationConcept[] = ArchitectureConcepts({
-    data: props.data[3],
-    type: props.type,
-    category: props.category,
+    data: props.architecture,
+    category: ""
   }).concepts;
 
   // add to return
+  // (architectureTable is built but not added, same as the old version)
   const concepts: ObservationConcept[] = [];
-  concepts.push(deltaTableAndWritten[0]);
-  concepts.push(deltaTableAndWritten[1]);
+  concepts.push(...deltaConcepts);
   concepts.push(securityTable);
-  concepts.push(securityConcepts[0]);
-  concepts.push(securityConcepts[1]);
-  concepts.push(architectureConcepts[0]);
-  concepts.push(architectureConcepts[1]);
+  concepts.push(...securityConcepts);
+  concepts.push(...architectureConcepts);
   return {
     concepts: concepts,
     warnings: [],

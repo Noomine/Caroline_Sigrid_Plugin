@@ -3,7 +3,7 @@
 
 import type { BuildResult, DeltaData } from "../types";
 import type { EvidencePeriod, ObservationConcept } from "../types/contract";
-import { OBSERVATION_DISCLAIMER } from "./format";
+import { formatNumber, OBSERVATION_DISCLAIMER } from "./format";
 
 type DeltaProps = {
   data: DeltaData; // was: OkResult
@@ -98,6 +98,3 @@ export const DeltaConcepts = (props: DeltaProps): BuildResult => {
   return { concepts: [chart, writtenConcept], warnings: [] };
 };
 
-function formatNumber(change: number) {
-  throw new Error("Function not implemented.");
-}

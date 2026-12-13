@@ -1,4 +1,5 @@
-import normaliseDelta from "./normalise/normailse_delta";
+import { normaliseArchitecture } from "./normalise/architecture";
+import normaliseDelta from "./normalise/normailseDelta";
 import { normaliseSecurity } from "./normalise/security";
 import type { Normalised } from "./normalise/shared";
 import type { DeltaData, RequestType } from "./types";
@@ -14,6 +15,7 @@ export const normalise = (items: FetchedItem[]) => {
   };
 
   for (const item of items) {
+    console.log(item.type, item.body);
     switch (item.type) {
       case "delta-quality": {
         const clean = normaliseDelta(item.body);
@@ -33,12 +35,12 @@ export const normalise = (items: FetchedItem[]) => {
         else normalised.architecture = clean;
         break;
       }
-      case "general": {
-        const clean = normaliseMaintainability(item.body);
-        if (clean === null) warnings.push("incomplete-data");
-        else normalised.maintainability = clean;
-        break;
-      }
+      // case "general": {
+      //   const clean = normaliseMaintainability(item.body);
+      //   if (clean === null) warnings.push("incomplete-data");
+      //   else normalised.maintainability = clean;
+      //   break;
+      // }
     }
   }
   return { normalised, warnings };

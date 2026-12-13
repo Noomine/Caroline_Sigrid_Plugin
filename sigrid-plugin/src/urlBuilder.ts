@@ -5,7 +5,6 @@ type Props = {
   type: RequestType;
   config: Config;
   now: Date;
-  // method?: string;
 };
 
 function urlBuilder({ type, config, now }: Props): string {
