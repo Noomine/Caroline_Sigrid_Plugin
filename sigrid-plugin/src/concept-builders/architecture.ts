@@ -1,12 +1,11 @@
 import type { ArchitectureData } from "../normalise/shared";
 import type { BuildResult } from "../types";
 import type { ObservationConcept } from "../types/contract";
-import { OBSERVATION_DISCLAIMER, formatNumber } from "./format";
+import { OBSERVATION_DISCLAIMER, formatNumber, snapshotPeriod } from "./format";
 
 type ArchitectureProps = {
   data: ArchitectureData;
-  startDate?: string;
-  endDate?: string;
+  endDate: string;
 };
 
 // Dutch names for Sigrid's architecture characteristics; unknown keys are shown as-is.
@@ -30,14 +29,14 @@ const ARCHITECTURE_LABELS: Record<string, string> = {
   dataCoupling: "Datakoppeling",
 };
 
-const architectureLabel = (key: string): string =>
+export const architectureLabel = (key: string): string =>
   ARCHITECTURE_LABELS[key] ?? key;
 
 // null means "not measured" (normalise turns Sigrid's 0 into null).
 const architectureValue = (rating: number | null): string =>
   rating !== null ? formatNumber(rating) : "niet gemeten";
 
-const ArchitectureChart = (ratings: ArchitectureData): ObservationConcept => {
+export const ArchitectureChart = (ratings: ArchitectureData): ObservationConcept => {
   const entries = [
     ...Object.entries(ratings.subcharacteristics).map(
       ([key, rating]) => [key, "Subkenmerk", rating] as const,
@@ -99,10 +98,11 @@ const ArchitectureWrittenConcepts = (
 };
 
 export const ArchitectureConcepts = (props: ArchitectureProps): BuildResult => {
+  const period = snapshotPeriod(props.endDate);
   return {
     concepts: [
-      ArchitectureChart(props.data),
-      ArchitectureWrittenConcepts(props.data),
+      { ...ArchitectureChart(props.data), period },
+      { ...ArchitectureWrittenConcepts(props.data), period },
     ],
     warnings: [],
   };

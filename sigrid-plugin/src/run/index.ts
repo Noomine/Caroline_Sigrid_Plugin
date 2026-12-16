@@ -1,18 +1,19 @@
 import Config from "../config";
 import { normalise } from "../normalise";
+import type { RequestType } from "../types";
+import type { AdapterResult, PluginRunContext } from "../types/contract";
 import { build } from "./build";
 import { calculatePeriod } from "./calculatePeriod";
 import { getUrls } from "./possibleUrls";
-import type { RequestType } from "../types";
-import type { AdapterResult, PluginRunContext } from "../types/contract";
 
 const run = async (context: PluginRunContext): Promise<AdapterResult> => {
-
   const { config: rawConfig, now, fetchJson } = context;
 
   const parsed = Config.safeParse(rawConfig);
 
   if (!parsed.success) return { ok: false, failure: "invalid-config" };
+
+  if (!parsed.data.enabled) return { ok: false, failure: "invalid-config" };
 
   const config = parsed.data;
 
@@ -23,8 +24,8 @@ const run = async (context: PluginRunContext): Promise<AdapterResult> => {
 
   const { startDate, endDate, periodConfig, startConfig } = period;
   // urls
-  const urls = getUrls(period.periodConfig, startConfig, now); // plan: which urls we need for this dataType
-
+  const urls = getUrls(period.periodConfig, startConfig, now); 
+  
   let urlsToFetch: {
     url: string;
     type: RequestType;

@@ -1,7 +1,7 @@
 import type { SecurityData, ArchitectureData } from "../normalise/shared";
 import type { DeltaData, BuildResult } from "../types";
 import type { EvidencePeriod, ObservationConcept } from "../types/contract";
-import { ArchitectureConcepts } from "./architecture";
+import { ArchitectureConcepts, architectureLabel } from "./architecture";
 import { DeltaConcepts } from "./deltaConcepts";
 import { formatNumber } from "./format";
 import { SecurityConcepts } from "./security";
@@ -29,7 +29,6 @@ export const EverythingConcepts = (props: EverythingProps): BuildResult => {
     startDate: props.startDate,
     endDate: props.endDate,
     type: "",
-    category: "",
   }).concepts;
 
   // security
@@ -73,15 +72,7 @@ export const EverythingConcepts = (props: EverythingProps): BuildResult => {
     `| Naleving | ${adherenceStart} | ${adherenceEnd} | ${adherenceChange} |`,
   );
 
-  const securityTable: ObservationConcept = {
-    text: securityRows.join("\n"),
-    period: evidencePeriod,
-  };
-
-  const securityConcepts: ObservationConcept[] = SecurityConcepts({
-    data: props.security,
-  }).concepts;
-
+  
   //architecture
   const architectureRows: string[] = [
     "### Verandering van de architectuur",
@@ -112,7 +103,7 @@ export const EverythingConcepts = (props: EverythingProps): BuildResult => {
       change = formatNumber(endValue - startValue);
     }
     architectureRows.push(
-      `| ${key} | ${formatNumber(startValue)} | ${formatNumber(endValue)} | ${change} |`,
+      `| ${architectureLabel(key)} | ${formatNumber(startValue)} | ${formatNumber(endValue)} | ${change} |`,
     );
   }
 
@@ -125,26 +116,38 @@ export const EverythingConcepts = (props: EverythingProps): BuildResult => {
       change = formatNumber(endValue - startValue);
     }
     architectureRows.push(
-      `| ${key} | ${formatNumber(startValue)} | ${formatNumber(endValue)} | ${change} |`,
+      `| ${architectureLabel(key)} | ${formatNumber(startValue)} | ${formatNumber(endValue)} | ${change} |`,
     );
   }
-
-  const architectureTable: ObservationConcept = {
-    text: architectureRows.join("\n"),
+  const securityTable: ObservationConcept = {
+    text: securityRows.join("\n"),
+    type: "table",
     period: evidencePeriod,
   };
 
+  const architectureTable: ObservationConcept = {
+    text: architectureRows.join("\n"),
+    type: "table",
+    period: evidencePeriod,
+  };
+  const securityConcepts: ObservationConcept[] = SecurityConcepts({
+    data: props.security,
+    endDate: props.endDate,
+  }).concepts;
+
   const architectureConcepts: ObservationConcept[] = ArchitectureConcepts({
     data: props.architecture,
+    endDate: props.endDate,
   }).concepts;
 
   // add to return
   // (architectureTable is built but not added, same as the old version)
-  const concepts: ObservationConcept[] = [];
-  concepts.push(...deltaConcepts);
-  concepts.push(securityTable);
-  concepts.push(...securityConcepts);
-  concepts.push(...architectureConcepts);
+   const concepts: ObservationConcept[] = [];
+   concepts.push(...deltaConcepts);
+   concepts.push(securityTable);
+   concepts.push(...securityConcepts);
+   concepts.push(architectureTable);
+   concepts.push(...architectureConcepts);
   return {
     concepts: concepts,
     warnings: [],

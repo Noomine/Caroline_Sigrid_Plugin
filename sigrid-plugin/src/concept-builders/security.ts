@@ -1,12 +1,11 @@
 import type { BuildResult } from "../types";
 import type { ObservationConcept } from "../types/contract";
 import type { SecurityData } from "../normalise/shared";
-import { OBSERVATION_DISCLAIMER, formatNumber } from "./format";
+import { OBSERVATION_DISCLAIMER, formatNumber, snapshotPeriod } from "./format";
 
 type SecurityProps = {
   data: SecurityData;
-  startDate?: string;
-  endDate?: string;
+  endDate: string;
 };
 
 const SEVERITY_LABELS: Record<string, string> = {
@@ -37,7 +36,7 @@ const SecurityChart = ({ data }: SecurityProps): ObservationConcept => {
     ),
   ];
 
-return { text: rows.join("\n"), type: "table" };
+  return { text: rows.join("\n"), type: "table" };
 };
 
 const SecurityWrittenConcepts = ({
@@ -72,8 +71,12 @@ const SecurityWrittenConcepts = ({
 };
 
 export const SecurityConcepts = (props: SecurityProps): BuildResult => {
+  const period = snapshotPeriod(props.endDate);
   return {
-    concepts: [SecurityChart(props), SecurityWrittenConcepts(props)],
+    concepts: [
+      { ...SecurityChart(props), period },
+      { ...SecurityWrittenConcepts(props), period },
+    ],
     warnings: [],
   };
 };

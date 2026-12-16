@@ -1,6 +1,7 @@
 import { EverythingConcepts } from "../concept-builders/allConcepts";
 import { ArchitectureConcepts } from "../concept-builders/architecture";
 import { DeltaConcepts } from "../concept-builders/deltaConcepts";
+import { MaintainabilityConcepts } from "../concept-builders/maintainability";
 import { SecurityConcepts } from "../concept-builders/security";
 import type { Config } from "../config";
 import type { Normalised } from "../normalise/shared";
@@ -55,7 +56,6 @@ export const build = ({
         startDate,
         endDate,
         type: "",
-        category: "",
       }).concepts,
     );
   }
@@ -70,6 +70,15 @@ export const build = ({
     concepts.push(
       ...ArchitectureConcepts({ data: normalised.architecture, endDate })
         .concepts,
+    );
+  }
+  if (normalised.maintainability) {
+    concepts.push(
+      ...MaintainabilityConcepts({
+        data: normalised.maintainability,
+        startDate,
+        endDate,
+      }).concepts,
     );
   }
 

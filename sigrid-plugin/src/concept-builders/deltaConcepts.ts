@@ -10,7 +10,6 @@ type DeltaProps = {
   startDate: string;
   endDate: string;
   type: string;
-  category: string;
 };
 
 // "steeg met 0,3" / "daalde met 2,2" / "bleef gelijk"

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ObservationConcept } from "../../plugins/shared/contract";
+import { ObservationConcept } from '../../sigrid-plugin/src/types/contract';
 
 type Props = { concepts: ObservationConcept[]; plugin: string; team: string };
 
@@ -15,16 +15,15 @@ export function serializeConcepts(
     return JSON.stringify(
       concepts.map((concept) =>
         concept.period
-          ? { 
+          ? {
             type: concept.type,
-            category: concept.category,
-            text: concept.text, 
+            text: concept.text,
             period: { start: concept.period.start, end: concept.period.end },
-           }
-          : { 
+          }
+          : {
             type: concept.type,
-            category:concept.category,
-            text: concept.text }
+            text: concept.text
+          }
       ),
       null,
       2
@@ -32,11 +31,10 @@ export function serializeConcepts(
   }
 
   return [
-    'type,category,text,start,end',
+    'type,text,start,end',
     ...concepts.map((concept) =>
       [
-        escapeCsv(concept.type),
-        escapeCsv(concept.category),
+        escapeCsv(concept.type ?? ''),
         escapeCsv(concept.text),
         escapeCsv(concept.period?.start ?? ''),
         escapeCsv(concept.period?.end ?? ''),
